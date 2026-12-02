@@ -1,0 +1,865 @@
+name: Build ABH Tamil Tv APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+
+      - name: Generate Android project
+        run: |
+          mkdir -p tv/app/src/main/java/com/tamiltv/app
+          mkdir -p tv/app/src/main/res/drawable tv/app/src/main/res/mipmap-anydpi-v21 tv/app/src/main/res/mipmap-anydpi-v26
+          cd tv
+
+          # fixed signing key: same key every build, so new APK installs as an update (no uninstall)
+          echo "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" | base64 -d > app/abh.jks
+
+          cat > settings.gradle <<'EOF'
+          pluginManagement {
+              repositories { google(); mavenCentral(); gradlePluginPortal() }
+          }
+          dependencyResolutionManagement {
+              repositories { google(); mavenCentral() }
+          }
+          rootProject.name = "TamilTV"
+          include ':app'
+          EOF
+
+          cat > build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application' version '8.5.2' apply false
+          }
+          EOF
+
+          cat > gradle.properties <<'EOF'
+          android.useAndroidX=true
+          org.gradle.jvmargs=-Xmx2g
+          EOF
+
+          cat > app/build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application'
+          }
+          android {
+              namespace 'com.tamiltv.app'
+              compileSdk 34
+              defaultConfig {
+                  applicationId 'com.tamiltv.app'
+                  minSdk 21
+                  targetSdk 34
+                  // always increases, so every new build installs as an update
+                  versionCode Math.toIntExact(System.currentTimeMillis().intdiv(60000L))
+                  versionName '1.0'
+              }
+              signingConfigs {
+                  release {
+                      storeFile file('abh.jks')
+                      storePassword 'abhtamiltv123'
+                      keyAlias 'abh'
+                      keyPassword 'abhtamiltv123'
+                  }
+              }
+              buildTypes {
+                  release {
+                      minifyEnabled false
+                      signingConfig signingConfigs.release
+                  }
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+          dependencies {
+              implementation 'androidx.appcompat:appcompat:1.6.1'
+              implementation 'androidx.media3:media3-exoplayer:1.3.1'
+              implementation 'androidx.media3:media3-exoplayer-hls:1.3.1'
+              implementation 'androidx.media3:media3-ui:1.3.1'
+          }
+          EOF
+
+          cat > app/src/main/AndroidManifest.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <application
+                  android:label="ABH Tamil Tv"
+                  android:icon="@mipmap/ic_launcher"
+                  android:roundIcon="@mipmap/ic_launcher"
+                  android:usesCleartextTraffic="true"
+                  android:theme="@style/Theme.AppCompat.NoActionBar">
+                  <activity android:name=".MainActivity" android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+                  <activity
+                      android:name=".PlayerActivity"
+                      android:exported="false"
+                      android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout" />
+              </application>
+          </manifest>
+          EOF
+
+          cat > app/src/main/res/drawable/ic_launcher_fg.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <path
+                  android:strokeColor="#FFFFFF"
+                  android:strokeWidth="3"
+                  android:strokeLineCap="round"
+                  android:pathData="M54,38L44,26M54,38L64,26" />
+              <path
+                  android:fillColor="#FFFFFF"
+                  android:pathData="M34,38h40a6,6 0 0 1 6,6v24a6,6 0 0 1 -6,6h-40a6,6 0 0 1 -6,-6v-24a6,6 0 0 1 6,-6z" />
+              <path
+                  android:fillColor="#22D3EE"
+                  android:pathData="M36,44h28a3,3 0 0 1 3,3v18a3,3 0 0 1 -3,3h-28a3,3 0 0 1 -3,-3v-18a3,3 0 0 1 3,-3z" />
+              <path
+                  android:fillColor="#1E3A8A"
+                  android:pathData="M46,50L46,62L57,56z" />
+              <path
+                  android:fillColor="#1E3A8A"
+                  android:pathData="M71,46h4v4h-4z M71,55h4v4h-4z" />
+              <path
+                  android:fillColor="#FFFFFF"
+                  android:pathData="M38,74h6v4h-6z M64,74h6v4h-6z" />
+          </vector>
+          EOF
+
+          cat > app/src/main/res/drawable/ic_launcher_bg.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <path
+                  android:fillColor="#1E3A8A"
+                  android:pathData="M0,0h108v108h-108z" />
+          </vector>
+          EOF
+
+          cat > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@drawable/ic_launcher_bg" />
+              <foreground android:drawable="@drawable/ic_launcher_fg" />
+          </adaptive-icon>
+          EOF
+
+          cat > app/src/main/res/mipmap-anydpi-v21/ic_launcher.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+              <item android:drawable="@drawable/ic_launcher_bg" />
+              <item android:drawable="@drawable/ic_launcher_fg" />
+          </layer-list>
+          EOF
+
+          cat > app/src/main/java/com/tamiltv/app/MainActivity.java <<'EOF'
+          package com.tamiltv.app;
+
+          import android.app.Activity;
+          import android.app.AlertDialog;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.graphics.Color;
+          import android.os.Bundle;
+          import android.text.Editable;
+          import android.text.TextWatcher;
+          import android.widget.ArrayAdapter;
+          import android.widget.Button;
+          import android.widget.EditText;
+          import android.widget.LinearLayout;
+          import android.widget.ListView;
+          import android.widget.Spinner;
+          import android.widget.TextView;
+
+          import java.io.BufferedReader;
+          import java.io.InputStreamReader;
+          import java.net.HttpURLConnection;
+          import java.net.URL;
+          import java.util.ArrayList;
+          import java.util.List;
+          import java.util.regex.Matcher;
+          import java.util.regex.Pattern;
+
+          public class MainActivity extends Activity {
+              static final String DEFAULT_URL = "https://iptv-org.github.io/iptv/languages/tam.m3u";
+
+              // shared with PlayerActivity (for next / previous channel)
+              static List<String> pNames, pUrls, pIds;
+              static int pIndex;
+
+              final List<String> allNames = new ArrayList<>();
+              final List<String> allUrls = new ArrayList<>();
+              final List<String> allIds = new ArrayList<>();
+              final List<String> shownNames = new ArrayList<>();
+              final List<String> shownUrls = new ArrayList<>();
+              final List<String> shownIds = new ArrayList<>();
+              ArrayAdapter<String> adapter;
+              EditText search;
+              TextView status;
+              SharedPreferences prefs;
+
+              int dp(int v) {
+                  return (int) (v * getResources().getDisplayMetrics().density);
+              }
+
+              Button btn(String t, Runnable r) {
+                  Button b = new Button(this);
+                  b.setText(t);
+                  b.setOnClickListener(v -> r.run());
+                  b.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1f));
+                  return b;
+              }
+
+              @Override
+              protected void onCreate(Bundle b) {
+                  super.onCreate(b);
+                  prefs = getSharedPreferences("tv", MODE_PRIVATE);
+
+                  LinearLayout root = new LinearLayout(this);
+                  root.setOrientation(LinearLayout.VERTICAL);
+                  root.setBackgroundColor(Color.parseColor("#101018"));
+                  root.setPadding(dp(12), dp(32), dp(12), dp(8));
+
+                  TextView title = new TextView(this);
+                  title.setText("ABH Tamil Tv");
+                  title.setTextColor(Color.WHITE);
+                  title.setTextSize(24);
+                  title.setPadding(dp(4), 0, 0, dp(6));
+                  root.addView(title);
+
+                  LinearLayout bar = new LinearLayout(this);
+                  bar.setOrientation(LinearLayout.HORIZONTAL);
+                  bar.addView(btn("Reload", this::load));
+                  bar.addView(btn("Playlist", this::askPlaylist));
+                  bar.addView(btn("Settings", this::askSettings));
+                  root.addView(bar);
+
+                  search = new EditText(this);
+                  search.setHint("Search channel...");
+                  search.setHintTextColor(Color.GRAY);
+                  search.setTextColor(Color.WHITE);
+                  search.setSingleLine(true);
+                  search.addTextChangedListener(new TextWatcher() {
+                      public void beforeTextChanged(CharSequence s, int a, int b2, int c) {}
+                      public void onTextChanged(CharSequence s, int a, int b2, int c) { applyFilter(); }
+                      public void afterTextChanged(Editable e) {}
+                  });
+                  root.addView(search);
+
+                  status = new TextView(this);
+                  status.setTextColor(Color.LTGRAY);
+                  status.setPadding(0, dp(4), 0, dp(4));
+                  root.addView(status);
+
+                  ListView list = new ListView(this);
+                  adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, new ArrayList<String>());
+                  list.setAdapter(adapter);
+                  list.setOnItemClickListener((p, v, pos, id) -> {
+                      pNames = new ArrayList<>(shownNames);
+                      pUrls = new ArrayList<>(shownUrls);
+                      pIds = new ArrayList<>(shownIds);
+                      pIndex = pos;
+                      Intent i = new Intent(this, PlayerActivity.class);
+                      String epg = prefs.getString("epg", "");
+                      if (epg.isEmpty()) epg = prefs.getString("autoepg", "");
+                      i.putExtra("epg", epg);
+                      startActivity(i);
+                  });
+                  root.addView(list, new LinearLayout.LayoutParams(-1, 0, 1f));
+
+                  setContentView(root);
+                  load();
+              }
+
+              String playlistUrl() {
+                  return prefs.getString("url", DEFAULT_URL);
+              }
+
+              void askPlaylist() {
+                  LinearLayout box = new LinearLayout(this);
+                  box.setOrientation(LinearLayout.VERTICAL);
+                  box.setPadding(dp(20), dp(8), dp(20), 0);
+                  final EditText et = new EditText(this);
+                  et.setHint("M3U playlist URL");
+                  et.setText(playlistUrl());
+                  box.addView(et);
+                  new AlertDialog.Builder(this)
+                          .setTitle("Playlist")
+                          .setView(box)
+                          .setPositiveButton("Save", (d, w) -> {
+                              String u = et.getText().toString().trim();
+                              prefs.edit().putString("url", u.isEmpty() ? DEFAULT_URL : u).apply();
+                              load();
+                          })
+                          .setNeutralButton("Default", (d, w) -> {
+                              prefs.edit().putString("url", DEFAULT_URL).apply();
+                              load();
+                          })
+                          .setNegativeButton("Cancel", null)
+                          .show();
+              }
+
+              void askSettings() {
+                  LinearLayout box = new LinearLayout(this);
+                  box.setOrientation(LinearLayout.VERTICAL);
+                  box.setPadding(dp(20), dp(8), dp(20), 0);
+
+                  TextView l1 = new TextView(this);
+                  l1.setText("Default screen mode");
+                  final Spinner sp = new Spinner(this);
+                  sp.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item,
+                          new String[]{"Fit (original ratio)", "Zoom (full screen, crop)", "Stretch (full screen)"}));
+                  sp.setSelection(prefs.getInt("mode", 0));
+
+                  TextView l2 = new TextView(this);
+                  l2.setText("EPG (XMLTV) URL - program name kaata (optional)");
+                  l2.setPadding(0, dp(12), 0, 0);
+                  final EditText ep = new EditText(this);
+                  ep.setHint("https://.../guide.xml or .xml.gz");
+                  ep.setText(prefs.getString("epg", ""));
+
+                  box.addView(l1);
+                  box.addView(sp);
+                  box.addView(l2);
+                  box.addView(ep);
+                  new AlertDialog.Builder(this)
+                          .setTitle("Settings")
+                          .setView(box)
+                          .setPositiveButton("Save", (d, w) -> prefs.edit()
+                                  .putInt("mode", sp.getSelectedItemPosition())
+                                  .putString("epg", ep.getText().toString().trim())
+                                  .apply())
+                          .setNegativeButton("Cancel", null)
+                          .show();
+              }
+
+              void load() {
+                  status.setText("Loading channels...");
+                  final String u = playlistUrl();
+                  new Thread(() -> {
+                      List<String> n = new ArrayList<>();
+                      List<String> ur = new ArrayList<>();
+                      List<String> ids = new ArrayList<>();
+                      String headerEpg = "";
+                      try {
+                          HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection();
+                          c.setConnectTimeout(15000);
+                          c.setReadTimeout(15000);
+                          BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream(), "UTF-8"));
+                          Pattern idP = Pattern.compile("tvg-id=\"([^\"]*)\"");
+                          Pattern epgP = Pattern.compile("(?:url-tvg|x-tvg-url)=\"([^\"]*)\"");
+                          String line, name = null, tid = "";
+                          while ((line = r.readLine()) != null) {
+                              line = line.trim();
+                              if (line.startsWith("#EXTM3U")) {
+                                  Matcher m = epgP.matcher(line);
+                                  if (m.find()) headerEpg = m.group(1).split(",")[0].trim();
+                              } else if (line.startsWith("#EXTINF")) {
+                                  int i = line.lastIndexOf(',');
+                                  name = i >= 0 ? line.substring(i + 1).trim() : "Channel";
+                                  Matcher m = idP.matcher(line);
+                                  tid = m.find() ? m.group(1) : "";
+                              } else if (!line.isEmpty() && !line.startsWith("#")) {
+                                  n.add(name == null ? line : name);
+                                  ur.add(line);
+                                  ids.add(tid);
+                                  name = null;
+                                  tid = "";
+                              }
+                          }
+                          r.close();
+                          final String he = headerEpg;
+                          runOnUiThread(() -> {
+                              prefs.edit().putString("autoepg", he).apply();
+                              allNames.clear(); allNames.addAll(n);
+                              allUrls.clear(); allUrls.addAll(ur);
+                              allIds.clear(); allIds.addAll(ids);
+                              applyFilter();
+                          });
+                      } catch (Exception e) {
+                          runOnUiThread(() -> status.setText("Error: " + e.getMessage()));
+                      }
+                  }).start();
+              }
+
+              void applyFilter() {
+                  String q = search.getText().toString().toLowerCase().trim();
+                  shownNames.clear();
+                  shownUrls.clear();
+                  shownIds.clear();
+                  for (int i = 0; i < allNames.size(); i++) {
+                      if (q.isEmpty() || allNames.get(i).toLowerCase().contains(q)) {
+                          shownNames.add(allNames.get(i));
+                          shownUrls.add(allUrls.get(i));
+                          shownIds.add(allIds.get(i));
+                      }
+                  }
+                  adapter.clear();
+                  adapter.addAll(shownNames);
+                  adapter.notifyDataSetChanged();
+                  status.setText(shownNames.size() + " channels");
+              }
+          }
+          EOF
+
+          cat > app/src/main/java/com/tamiltv/app/PlayerActivity.java <<'EOF'
+          package com.tamiltv.app;
+
+          import android.app.Activity;
+          import android.app.AlertDialog;
+          import android.content.SharedPreferences;
+          import android.content.pm.ActivityInfo;
+          import android.content.res.Configuration;
+          import android.graphics.Color;
+          import android.graphics.Typeface;
+          import android.graphics.drawable.GradientDrawable;
+          import android.media.AudioManager;
+          import android.net.Uri;
+          import android.os.Bundle;
+          import android.os.Handler;
+          import android.os.Looper;
+          import android.provider.Settings;
+          import android.util.Xml;
+          import android.view.Gravity;
+          import android.view.MotionEvent;
+          import android.view.View;
+          import android.view.WindowManager;
+          import android.widget.Button;
+          import android.widget.FrameLayout;
+          import android.widget.ImageButton;
+          import android.widget.ImageView;
+          import android.widget.LinearLayout;
+          import android.widget.TextView;
+          import android.widget.Toast;
+
+          import androidx.media3.common.MediaItem;
+          import androidx.media3.common.PlaybackException;
+          import androidx.media3.common.Player;
+          import androidx.media3.exoplayer.ExoPlayer;
+          import androidx.media3.ui.AspectRatioFrameLayout;
+          import androidx.media3.ui.PlayerView;
+
+          import org.xmlpull.v1.XmlPullParser;
+
+          import java.io.InputStream;
+          import java.net.HttpURLConnection;
+          import java.net.URL;
+          import java.text.SimpleDateFormat;
+          import java.util.ArrayList;
+          import java.util.Date;
+          import java.util.List;
+          import java.util.Locale;
+          import java.util.zip.GZIPInputStream;
+
+          public class PlayerActivity extends Activity {
+              static final int[] MODES = {
+                      AspectRatioFrameLayout.RESIZE_MODE_FIT,
+                      AspectRatioFrameLayout.RESIZE_MODE_ZOOM,
+                      AspectRatioFrameLayout.RESIZE_MODE_FILL};
+              static final String[] MODE_NAMES = {"Fit", "Zoom", "Stretch"};
+
+              ExoPlayer player;
+              PlayerView view;
+              List<String> names, urls, ids;
+              int idx, mode, epgGen;
+              String epgUrl;
+              AudioManager am;
+              SharedPreferences prefs;
+              FrameLayout controls;
+              TextView tName, tProg, hud;
+              Button modeBtn;
+              ImageButton playBtn;
+              Handler h = new Handler(Looper.getMainLooper());
+              Runnable hideControls = () -> controls.setVisibility(View.GONE);
+              Runnable hideHud = () -> hud.setVisibility(View.GONE);
+
+              float downY, lastY, volF, bright;
+              boolean moved;
+              int gmode; // 1 = volume (right), 2 = brightness (left)
+
+              int dp(int v) {
+                  return (int) (v * getResources().getDisplayMetrics().density);
+              }
+
+              ImageButton iconBtn(int res, int size, Runnable r) {
+                  ImageButton b = new ImageButton(this);
+                  b.setImageResource(res);
+                  b.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+                  GradientDrawable bg = new GradientDrawable();
+                  bg.setShape(GradientDrawable.OVAL);
+                  bg.setColor(0x66000000);
+                  b.setBackground(bg);
+                  b.setOnClickListener(v -> { r.run(); showControls(); });
+                  LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(size), dp(size));
+                  lp.setMargins(dp(14), 0, dp(14), 0);
+                  b.setLayoutParams(lp);
+                  return b;
+              }
+
+              Button textBtn(String t, Runnable r) {
+                  Button b = new Button(this);
+                  b.setText(t);
+                  b.setAllCaps(false);
+                  b.setTextColor(Color.WHITE);
+                  b.setBackgroundColor(0x55FFFFFF);
+                  b.setOnClickListener(v -> { r.run(); showControls(); });
+                  LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+                  lp.setMargins(0, 0, dp(10), 0);
+                  b.setLayoutParams(lp);
+                  return b;
+              }
+
+              @Override
+              protected void onCreate(Bundle b) {
+                  super.onCreate(b);
+                  getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                  setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+                  prefs = getSharedPreferences("tv", MODE_PRIVATE);
+                  mode = prefs.getInt("mode", 0);
+                  epgUrl = getIntent().getStringExtra("epg");
+                  am = (AudioManager) getSystemService(AUDIO_SERVICE);
+
+                  if (MainActivity.pNames != null && !MainActivity.pNames.isEmpty()) {
+                      names = MainActivity.pNames;
+                      urls = MainActivity.pUrls;
+                      ids = MainActivity.pIds;
+                      idx = Math.max(0, Math.min(MainActivity.pIndex, names.size() - 1));
+                  } else {
+                      names = new ArrayList<>(); urls = new ArrayList<>(); ids = new ArrayList<>();
+                      names.add("Channel"); urls.add(""); ids.add("");
+                      idx = 0;
+                  }
+
+                  FrameLayout root = new FrameLayout(this);
+                  root.setBackgroundColor(Color.BLACK);
+
+                  view = new PlayerView(this);
+                  view.setUseController(false);
+                  view.setResizeMode(MODES[mode]);
+                  root.addView(view, new FrameLayout.LayoutParams(-1, -1));
+
+                  hud = new TextView(this);
+                  hud.setTextColor(Color.WHITE);
+                  hud.setTextSize(22);
+                  hud.setBackgroundColor(0xAA000000);
+                  hud.setPadding(dp(18), dp(10), dp(18), dp(10));
+                  hud.setVisibility(View.GONE);
+                  root.addView(hud, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL | Gravity.TOP));
+
+                  controls = new FrameLayout(this);
+                  controls.setVisibility(View.GONE);
+
+                  LinearLayout center = new LinearLayout(this);
+                  center.setOrientation(LinearLayout.HORIZONTAL);
+                  center.setGravity(Gravity.CENTER);
+                  center.addView(iconBtn(android.R.drawable.ic_media_previous, 64, () -> playChannel(idx - 1)));
+                  playBtn = iconBtn(android.R.drawable.ic_media_pause, 80, this::togglePlay);
+                  center.addView(playBtn);
+                  center.addView(iconBtn(android.R.drawable.ic_media_next, 64, () -> playChannel(idx + 1)));
+                  controls.addView(center, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
+
+                  LinearLayout bottom = new LinearLayout(this);
+                  bottom.setOrientation(LinearLayout.VERTICAL);
+                  bottom.setBackgroundColor(0xB0000000);
+                  bottom.setPadding(dp(24), dp(10), dp(24), dp(14));
+                  tName = new TextView(this);
+                  tName.setTextColor(Color.WHITE);
+                  tName.setTextSize(21);
+                  tName.setTypeface(null, Typeface.BOLD);
+                  tProg = new TextView(this);
+                  tProg.setTextColor(Color.LTGRAY);
+                  tProg.setTextSize(15);
+                  tProg.setPadding(0, 0, 0, dp(8));
+                  LinearLayout row = new LinearLayout(this);
+                  row.setOrientation(LinearLayout.HORIZONTAL);
+                  modeBtn = textBtn("Screen: " + MODE_NAMES[mode], this::cycleMode);
+                  row.addView(modeBtn);
+                  row.addView(textBtn("Rotate", this::rotate));
+                  row.addView(textBtn("Channels", this::showChannels));
+                  bottom.addView(tName);
+                  bottom.addView(tProg);
+                  bottom.addView(row);
+                  controls.addView(bottom, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
+
+                  root.addView(controls, new FrameLayout.LayoutParams(-1, -1));
+                  root.setOnTouchListener(this::onTouch);
+                  setContentView(root);
+                  hideBars();
+
+                  float br = getWindow().getAttributes().screenBrightness;
+                  if (br < 0) {
+                      try {
+                          br = Settings.System.getInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS) / 255f;
+                      } catch (Exception e) {
+                          br = 0.5f;
+                      }
+                  }
+                  bright = br;
+
+                  updateInfo();
+                  showControls();
+              }
+
+              void showControls() {
+                  controls.setVisibility(View.VISIBLE);
+                  h.removeCallbacks(hideControls);
+                  h.postDelayed(hideControls, 5000);
+              }
+
+              void showHud(String text) {
+                  hud.setText(text);
+                  hud.setVisibility(View.VISIBLE);
+                  h.removeCallbacks(hideHud);
+                  h.postDelayed(hideHud, 800);
+              }
+
+              void togglePlay() {
+                  if (player == null) return;
+                  player.setPlayWhenReady(!player.getPlayWhenReady());
+                  updatePlayIcon();
+              }
+
+              void updatePlayIcon() {
+                  boolean playing = player != null && player.getPlayWhenReady();
+                  playBtn.setImageResource(playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play);
+              }
+
+              void playChannel(int i) {
+                  int n = names.size();
+                  idx = ((i % n) + n) % n;
+                  updateInfo();
+                  if (player != null) {
+                      player.setMediaItem(MediaItem.fromUri(Uri.parse(urls.get(idx))));
+                      player.prepare();
+                      player.setPlayWhenReady(true);
+                      updatePlayIcon();
+                  }
+              }
+
+              void cycleMode() {
+                  mode = (mode + 1) % MODES.length;
+                  view.setResizeMode(MODES[mode]);
+                  modeBtn.setText("Screen: " + MODE_NAMES[mode]);
+                  showHud(MODE_NAMES[mode]);
+              }
+
+              void rotate() {
+                  boolean land = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
+                  setRequestedOrientation(land ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                          : ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+              }
+
+              void showChannels() {
+                  new AlertDialog.Builder(this)
+                          .setTitle("Channels")
+                          .setItems(names.toArray(new String[0]), (d, w) -> playChannel(w))
+                          .show();
+              }
+
+              void updateInfo() {
+                  tName.setText(names.get(idx));
+                  epgGen++;
+                  String tvgId = ids.get(idx);
+                  if (epgUrl == null || epgUrl.isEmpty() || tvgId == null || tvgId.isEmpty()) {
+                      tProg.setText("Program info: Settings la EPG URL kudunga");
+                  } else {
+                      tProg.setText("Program info loading...");
+                      loadEpg(epgGen, tvgId);
+                  }
+              }
+
+              boolean onTouch(View v, MotionEvent e) {
+                  switch (e.getActionMasked()) {
+                      case MotionEvent.ACTION_DOWN:
+                          downY = e.getY();
+                          lastY = e.getY();
+                          moved = false;
+                          gmode = e.getX() > v.getWidth() / 2f ? 1 : 2;
+                          volF = am.getStreamVolume(AudioManager.STREAM_MUSIC);
+                          return true;
+                      case MotionEvent.ACTION_MOVE:
+                          if (!moved && Math.abs(e.getY() - downY) > dp(12)) moved = true;
+                          if (moved) {
+                              float frac = (lastY - e.getY()) / v.getHeight() * 1.3f;
+                              lastY = e.getY();
+                              if (gmode == 1) {
+                                  int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+                                  volF = Math.max(0, Math.min(max, volF + frac * max));
+                                  am.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(volF), 0);
+                                  showHud("Volume " + Math.round(volF * 100f / max) + "%");
+                              } else {
+                                  bright = Math.max(0.02f, Math.min(1f, bright + frac));
+                                  WindowManager.LayoutParams lp = getWindow().getAttributes();
+                                  lp.screenBrightness = bright;
+                                  getWindow().setAttributes(lp);
+                                  showHud("Brightness " + Math.round(bright * 100) + "%");
+                              }
+                          }
+                          return true;
+                      case MotionEvent.ACTION_UP:
+                          if (!moved) {
+                              if (controls.getVisibility() == View.VISIBLE) {
+                                  h.removeCallbacks(hideControls);
+                                  controls.setVisibility(View.GONE);
+                              } else {
+                                  updatePlayIcon();
+                                  showControls();
+                              }
+                          }
+                          return true;
+                  }
+                  return true;
+              }
+
+              long parseTime(String s) {
+                  if (s == null) return 0;
+                  try {
+                      return new SimpleDateFormat("yyyyMMddHHmmss Z", Locale.US).parse(s.trim()).getTime();
+                  } catch (Exception e1) {
+                      try {
+                          return new SimpleDateFormat("yyyyMMddHHmmss", Locale.US).parse(s.trim()).getTime();
+                      } catch (Exception e2) {
+                          return 0;
+                      }
+                  }
+              }
+
+              void loadEpg(final int gen, final String tvgId) {
+                  new Thread(() -> {
+                      String result = "Program info not available";
+                      try {
+                          HttpURLConnection c = (HttpURLConnection) new URL(epgUrl).openConnection();
+                          c.setConnectTimeout(20000);
+                          c.setReadTimeout(60000);
+                          InputStream in = c.getInputStream();
+                          if (epgUrl.endsWith(".gz")) in = new GZIPInputStream(in);
+                          XmlPullParser p = Xml.newPullParser();
+                          p.setInput(in, null);
+                          long now = System.currentTimeMillis();
+                          SimpleDateFormat hm = new SimpleDateFormat("hh:mm a", Locale.getDefault());
+                          boolean match = false;
+                          long s = 0, e = 0;
+                          String title = null;
+                          int ev = p.getEventType();
+                          while (ev != XmlPullParser.END_DOCUMENT) {
+                              if (gen != epgGen) { in.close(); return; }
+                              if (ev == XmlPullParser.START_TAG) {
+                                  String t = p.getName();
+                                  if (t.equals("programme")) {
+                                      match = tvgId.equals(p.getAttributeValue(null, "channel"));
+                                      if (match) {
+                                          s = parseTime(p.getAttributeValue(null, "start"));
+                                          e = parseTime(p.getAttributeValue(null, "stop"));
+                                          title = null;
+                                      }
+                                  } else if (match && t.equals("title") && title == null) {
+                                      title = p.nextText();
+                                  }
+                              } else if (ev == XmlPullParser.END_TAG && p.getName().equals("programme")) {
+                                  if (match && title != null && s <= now && now < e) {
+                                      result = title + "  (" + hm.format(new Date(s)) + " - " + hm.format(new Date(e)) + ")";
+                                      break;
+                                  }
+                                  match = false;
+                              }
+                              ev = p.next();
+                          }
+                          in.close();
+                      } catch (Exception ex) {
+                          result = "Program info error: " + ex.getMessage();
+                      }
+                      final String res = result;
+                      runOnUiThread(() -> { if (gen == epgGen) tProg.setText(res); });
+                  }).start();
+              }
+
+              void hideBars() {
+                  getWindow().getDecorView().setSystemUiVisibility(
+                          View.SYSTEM_UI_FLAG_FULLSCREEN
+                                  | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                                  | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                                  | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                                  | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                                  | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+              }
+
+              @Override
+              protected void onStart() {
+                  super.onStart();
+                  player = new ExoPlayer.Builder(this).build();
+                  view.setPlayer(player);
+                  player.addListener(new Player.Listener() {
+                      @Override
+                      public void onPlayerError(PlaybackException e) {
+                          Toast.makeText(PlayerActivity.this,
+                                  "Stream error: " + e.getErrorCodeName(), Toast.LENGTH_LONG).show();
+                      }
+                  });
+                  player.setMediaItem(MediaItem.fromUri(Uri.parse(urls.get(idx))));
+                  player.prepare();
+                  player.play();
+                  updatePlayIcon();
+              }
+
+              @Override
+              protected void onStop() {
+                  super.onStop();
+                  if (player != null) {
+                      player.release();
+                      player = null;
+                  }
+              }
+
+              @Override
+              public void onWindowFocusChanged(boolean hasFocus) {
+                  super.onWindowFocusChanged(hasFocus);
+                  if (hasFocus) hideBars();
+              }
+          }
+          EOF
+
+      - name: Build signed APK
+        working-directory: tv
+        run: gradle assembleRelease --no-daemon
+
+      - name: Rename APK
+        run: cp tv/app/build/outputs/apk/release/app-release.apk ABH-Tamil-Tv.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ABH-Tamil-Tv
+          path: ABH-Tamil-Tv.apk
+
+      - name: Publish release (direct APK download)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: ABH Tamil Tv build ${{ github.run_number }}
+          files: ABH-Tamil-Tv.apk
